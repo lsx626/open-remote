@@ -115,10 +115,34 @@ jobs:
           Copy-Item LICENSE "$bundle/LICENSE.txt"
           New-Item -ItemType Directory -Path dist -Force | Out-Null
           Compress-Archive -Path "$bundle/*" -DestinationPath dist/open-remote-windows-x64-custom.zip -Force
+          # Build Windows installer (Inno Setup)
+          $iscc = Get-Command iscc.exe -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            $defaultIscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+            if (Test-Path $defaultIscc) {
+              $isccPath = $defaultIscc
+            } else {
+              choco install innosetup --yes --no-progress
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $isccPath = $defaultIscc
+            }
+          } else {
+            $isccPath = $iscc.Source
+          }
+          $pubspec = Get-Content apps/openremote/pubspec.yaml -Raw
+          $ver = if ($pubspec -match '(?m)^version:\s*([^\s+]+)') { "$($Matches[1])-custom" } else { '0.4.2-custom' }
+          & $isccPath "/DAppVersion=$ver" deploy/windows/openremote.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: open-remote-windows-x64-custom
           path: dist/open-remote-windows-x64-custom.zip
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: open-remote-windows-setup-custom
+          path: dist/OpenRemote-Setup-x64-custom.exe
           if-no-files-found: error
           retention-days: 14
 
