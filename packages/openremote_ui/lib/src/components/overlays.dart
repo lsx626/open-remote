@@ -482,17 +482,9 @@ class _ToastDeckItemState extends State<_ToastDeckItem>
                         ),
                         Opacity(
                           opacity: totalOpacity,
-                          child: ImageFiltered(
-                            enabled: mistSigma > 0.05,
-                            imageFilter: ImageFilter.blur(
-                              sigmaX: mistSigma,
-                              sigmaY: mistSigma,
-                              tileMode: TileMode.decal,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(_blurPad),
-                              child: inner,
-                            ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(_blurPad),
+                            child: inner,
                           ),
                         ),
                       ],
@@ -649,15 +641,7 @@ class _OROpticalRevealState extends State<OROpticalReveal>
               alignment: widget.alignment,
               child: Opacity(
                 opacity: o.opacity,
-                child: ImageFiltered(
-                  enabled: mistSigma > 0.05,
-                  imageFilter: ImageFilter.blur(
-                    sigmaX: mistSigma,
-                    sigmaY: mistSigma,
-                    tileMode: TileMode.decal,
-                  ),
-                  child: child,
-                ),
+                child: child,
               ),
             ),
           );
@@ -715,7 +699,7 @@ Future<T?> showOUDialog<T>(
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: c.scrim,
-    transitionDuration: const Duration(milliseconds: 340),
+    transitionDuration: const Duration(milliseconds: 200),
     pageBuilder: (context, _, _) => SafeArea(
       child: LayoutBuilder(
         builder: (context, viewport) => Padding(
@@ -749,35 +733,18 @@ class _OROpticalDialogTransition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) {
-        final exiting = animation.status == AnimationStatus.reverse;
-        final o = _opticalValues(
-          animation.value,
-          exiting: exiting,
-          enterScale: 1.12,
-          exitScale: 1.10,
-        );
-        final mistSigma = (1.0 - o.clarity) * 18.0;
-        return Transform.scale(
-          scale: o.scale,
-          alignment: Alignment.center,
-          child: Opacity(
-            opacity: o.opacity,
-            child: ImageFiltered(
-              enabled: mistSigma > 0.05,
-              imageFilter: ImageFilter.blur(
-                sigmaX: mistSigma,
-                sigmaY: mistSigma,
-                tileMode: TileMode.decal,
-              ),
-              child: child,
-            ),
-          ),
-        );
-      },
-      child: child,
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+        alignment: Alignment.center,
+        child: child,
+      ),
     );
   }
 }
@@ -1095,17 +1062,9 @@ Widget wrapPopoverOpticalSurface(
                 ),
               Opacity(
                 opacity: o.opacity,
-                child: ImageFiltered(
-                  enabled: mistSigma > 0.05,
-                  imageFilter: ImageFilter.blur(
-                    sigmaX: mistSigma,
-                    sigmaY: mistSigma,
-                    tileMode: TileMode.decal,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(bleed),
-                    child: content,
-                  ),
+                child: Padding(
+                  padding: EdgeInsets.all(bleed),
+                  child: content,
                 ),
               ),
             ],
@@ -1263,17 +1222,9 @@ class ORPopoverCard extends StatelessWidget {
                   ),
                 Opacity(
                   opacity: o.opacity,
-                  child: ImageFiltered(
-                    enabled: mistSigma > 0.05,
-                    imageFilter: ImageFilter.blur(
-                      sigmaX: mistSigma,
-                      sigmaY: mistSigma,
-                      tileMode: TileMode.decal,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(bleed),
-                      child: content,
-                    ),
+                  child: Padding(
+                    padding: EdgeInsets.all(bleed),
+                    child: content,
                   ),
                 ),
               ],

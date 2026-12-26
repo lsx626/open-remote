@@ -5,6 +5,7 @@
 
 import 'dart:ui' show ImageFilter, lerpDouble;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import '../foundation/platform_profile.dart';
@@ -127,7 +128,10 @@ class ORGlass extends StatelessWidget {
       ORMaterialEffect.blur => (lerpDouble(0.78, 0.72, d)!, 20.0, false),
       ORMaterialEffect.flat => (1.0, 0.0, false),
     };
-    final tintAlpha = tintOpacity ?? profileTintAlpha;
+    final isWindows = defaultTargetPlatform == TargetPlatform.windows;
+    final tintAlpha = isWindows && elevated
+        ? 0.96
+        : (tintOpacity ?? profileTintAlpha);
     final base = elevated ? c.surfaceRaised : c.surface;
 
     // The host already draws this material behind the window: stay almost
@@ -179,7 +183,7 @@ class ORGlass extends StatelessWidget {
       ),
       child: child,
     );
-    if (blur > 0 && !nativeBlur) {
+    if (blur > 0 && !nativeBlur && !isWindows) {
       content = BackdropFilter(
         filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
         child: content,
