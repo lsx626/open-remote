@@ -36,20 +36,19 @@ class ORCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.or.colors;
     final r = BorderRadius.circular(radius ?? context.or.metrics.cardRadius);
-    final shadowAlpha = context.or.metrics.isMobileLayout ? 0.0 : 0.04 * (1 - c.darkFactor);
+    final shadowAlpha = context.or.metrics.isMobileLayout ? 0.0 : 0.03 * (1 - c.darkFactor);
     Widget box(Color overlay) => Container(
           clipBehavior: clip ? Clip.antiAlias : Clip.none,
           decoration: BoxDecoration(
-            color: overlay.a == 0 ? c.surface : Color.alphaBlend(overlay, c.surface),
+            color: overlay.a == 0 ? c.surfaceMuted : Color.alphaBlend(overlay, c.surfaceMuted),
             borderRadius: r,
-            border: context.or.metrics.isMobileLayout ? null : Border.all(color: c.border, width: 0.8),
             boxShadow: shadowAlpha <= 0.001
                 ? null
                 : [
                     BoxShadow(
                       color: const Color(0xFF101828).withValues(alpha: shadowAlpha),
-                      blurRadius: 12,
-                      offset: const Offset(0, 2),
+                      blurRadius: 16,
+                      offset: const Offset(0, 4),
                     ),
                   ],
           ),

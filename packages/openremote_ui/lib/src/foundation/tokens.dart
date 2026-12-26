@@ -29,13 +29,13 @@ abstract final class ORHeaderSize {
   static const double compact = action;
 }
 
-/// Corner radius scale.
+/// Corner radius scale (Material 3 expressive / canonical panes).
 abstract final class ORRadius {
-  static const double sm = 6;
-  static const double group = 8;
-  static const double md = 10;
-  static const double lg = 14;
-  static const double xl = 20;
+  static const double sm = 8;
+  static const double group = 12;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
   static const double pill = 999;
 }
 
@@ -112,28 +112,28 @@ class ORColors extends ThemeExtension<ORColors> {
     final a = accent.resolve(Brightness.light);
     return ORColors(
       brightness: Brightness.light,
-      background: const Color(0xFFF2F4F7),
-      sidebar: const Color(0xFFE8EAEE),
+      background: const Color(0xFFEEF1F8),
+      sidebar: const Color(0xFFE6EAF4),
       surface: const Color(0xFFFFFFFF),
-      surfaceMuted: const Color(0xFFF6F7F9),
+      surfaceMuted: const Color(0xFFF3F5FC),
       surfaceRaised: const Color(0xFFFFFFFF),
-      border: const Color(0xFFE2E5EA),
-      divider: const Color(0xFFECEEF1),
-      textPrimary: const Color(0xFF16181D),
-      textSecondary: const Color(0xFF5C6370),
-      textTertiary: const Color(0xFF9AA0AA),
+      border: const Color(0xFFDCE1EE),
+      divider: const Color(0xFFE3E7F2),
+      textPrimary: const Color(0xFF181B22),
+      textSecondary: const Color(0xFF4E5566),
+      textTertiary: const Color(0xFF858C9E),
       accent: a,
-      accentSoft: a.withValues(alpha: 0.12),
+      accentSoft: a.withValues(alpha: 0.14),
       onAccent: const Color(0xFFFFFFFF),
-      online: const Color(0xFF22C55E),
-      offline: const Color(0xFFA1A7B0),
-      danger: const Color(0xFFE5484D),
-      warning: const Color(0xFFF5A524),
-      pillBackground: const Color(0xFF16181D),
+      online: const Color(0xFF16A34A),
+      offline: const Color(0xFF949CB0),
+      danger: const Color(0xFFD93025),
+      warning: const Color(0xFFE37400),
+      pillBackground: const Color(0xFF181B22),
       pillForeground: const Color(0xFFFFFFFF),
-      hover: const Color(0x0A000000),
-      pressed: const Color(0x14000000),
-      selected: const Color(0x12000000),
+      hover: const Color(0x0A181B22),
+      pressed: const Color(0x14181B22),
+      selected: a.withValues(alpha: 0.14),
       scrim: const Color(0x66000000),
     );
   }
@@ -142,28 +142,28 @@ class ORColors extends ThemeExtension<ORColors> {
     final a = accent.resolve(Brightness.dark);
     return ORColors(
       brightness: Brightness.dark,
-      background: const Color(0xFF141518),
-      sidebar: const Color(0xFF1B1C20),
-      surface: const Color(0xFF1F2024),
-      surfaceMuted: const Color(0xFF26282D),
-      surfaceRaised: const Color(0xFF2A2C31),
-      border: const Color(0xFF30333A),
-      divider: const Color(0xFF2A2C31),
-      textPrimary: const Color(0xFFF2F3F5),
-      textSecondary: const Color(0xFFA3A8B2),
-      textTertiary: const Color(0xFF6E737D),
+      background: const Color(0xFF0F1117),
+      sidebar: const Color(0xFF161922),
+      surface: const Color(0xFF1B1F2A),
+      surfaceMuted: const Color(0xFF222735),
+      surfaceRaised: const Color(0xFF282E3E),
+      border: const Color(0xFF2E3548),
+      divider: const Color(0xFF262C3D),
+      textPrimary: const Color(0xFFE8ECF5),
+      textSecondary: const Color(0xFFA7B0C4),
+      textTertiary: const Color(0xFF6F788E),
       accent: a,
-      accentSoft: a.withValues(alpha: 0.20),
+      accentSoft: a.withValues(alpha: 0.22),
       onAccent: const Color(0xFFFFFFFF),
       online: const Color(0xFF34D399),
-      offline: const Color(0xFF6E737D),
-      danger: const Color(0xFFFF6369),
-      warning: const Color(0xFFFFB224),
-      pillBackground: const Color(0xFFF2F3F5),
-      pillForeground: const Color(0xFF141518),
-      hover: const Color(0x0FFFFFFF),
-      pressed: const Color(0x1AFFFFFF),
-      selected: const Color(0x17FFFFFF),
+      offline: const Color(0xFF6F788E),
+      danger: const Color(0xFFFF6B6B),
+      warning: const Color(0xFFFFB74D),
+      pillBackground: const Color(0xFFE8ECF5),
+      pillForeground: const Color(0xFF111318),
+      hover: const Color(0x12FFFFFF),
+      pressed: const Color(0x1EFFFFFF),
+      selected: a.withValues(alpha: 0.22),
       scrim: const Color(0x99000000),
     );
   }

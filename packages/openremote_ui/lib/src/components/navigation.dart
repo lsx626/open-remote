@@ -183,12 +183,12 @@ class _OUSidebarState extends State<ORSidebar> {
             bg = Color.lerp(Colors.transparent, c.hover, k * 2)!;
           }
           return Container(
-            height: m.sidebarRowHeight,
-            margin: const EdgeInsets.symmetric(vertical: 1),
-            padding: const EdgeInsets.only(right: ORSpace.sm),
+            height: m.sidebarRowHeight + 2,
+            margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+            padding: const EdgeInsets.only(right: ORSpace.md),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(ORRadius.md - 2),
+              borderRadius: BorderRadius.circular(ORRadius.pill),
             ),
             child: child,
           );
@@ -212,8 +212,10 @@ class _OUSidebarState extends State<ORSidebar> {
               i.label,
               overflow: TextOverflow.ellipsis,
               style: t.body.copyWith(
-                color: i.muted ? c.textTertiary : c.textPrimary,
-                fontWeight: FontWeight.w400,
+                color: i.muted
+                    ? c.textTertiary
+                    : (selected ? c.accent : c.textPrimary),
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
           ),
@@ -1097,8 +1099,25 @@ class ORAdaptiveScaffold extends StatelessWidget {
       Positioned.fill(
         child: Row(children: [
           sidebar,
-          Container(width: 1, color: c.divider),
-          Expanded(child: ColoredBox(color: contentSurface, child: body)),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ORSpace.xs,
+                ORSpace.sm,
+                ORSpace.md,
+                ORSpace.md,
+              ),
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: contentSurface,
+                  borderRadius: BorderRadius.circular(ORRadius.xl),
+                  border: Border.all(color: c.divider, width: 0.6),
+                ),
+                child: body,
+              ),
+            ),
+          ),
         ]),
       ),
       Positioned.fill(
@@ -1130,7 +1149,7 @@ class ORAdaptiveScaffold extends StatelessWidget {
     ]);
     return ColoredBox(
       // With a native backdrop the sidebar column must stay clear.
-      color: context.or.platform.nativeBackdrop ? Colors.transparent : c.surface,
+      color: context.or.platform.nativeBackdrop ? Colors.transparent : c.sidebar,
       child: ORWindowChrome.captionButtons
           ? Column(children: [
               ORWindowTitleBar(title: windowTitle, actions: windowActions),
