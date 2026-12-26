@@ -111,7 +111,7 @@ jobs:
           $etCore = Get-ChildItem -Path .build/easytier -Recurse -Filter 'easytier-core.exe' | Select-Object -First 1
           if (-not $etCore) { throw 'easytier-core.exe not found in archive' }
           New-Item -ItemType Directory -Path "$bundle/easytier" -Force | Out-Null
-          Copy-Item $etCore.FullName "$bundle/easytier/easytier-core.exe" -Force
+          Copy-Item "$($etCore.DirectoryName)\*" "$bundle/easytier/" -Recurse -Force
           Copy-Item LICENSE "$bundle/LICENSE.txt"
           New-Item -ItemType Directory -Path dist -Force | Out-Null
           Compress-Archive -Path "$bundle/*" -DestinationPath dist/open-remote-windows-x64-custom.zip -Force
