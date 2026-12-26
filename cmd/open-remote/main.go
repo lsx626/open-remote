@@ -34,6 +34,7 @@ import (
 	"github.com/pepedd864/open-remote/internal/lan"
 	"github.com/pepedd864/open-remote/internal/linuxhost"
 	"github.com/pepedd864/open-remote/internal/logging"
+	"github.com/pepedd864/open-remote/internal/mesh"
 	"github.com/pepedd864/open-remote/internal/signal"
 	"github.com/pepedd864/open-remote/internal/terminal"
 	"github.com/pepedd864/open-remote/internal/turnrelay"
@@ -59,6 +60,7 @@ commands:
   generate-secret    generate a random secret for TURN_SECRET / HOST_KEY
   host               run or manage the Linux X11 host daemon
   service            run or manage the Windows background service
+  mesh               run the bundled EasyTier core in no-TUN mode
   licenses           show GPLv3, source location and third-party notices
   version            print version and build information
   help [command]     show help (try: open-remote ctl -h)
@@ -145,6 +147,8 @@ func main() {
 		}
 	case "lan":
 		err = lan.Run(ctx, os.Stdin, os.Stdout)
+	case "mesh":
+		err = mesh.Run(ctx, args, os.Stdout)
 	case "device-tools":
 		err = devicetools.Run(ctx, os.Stdin, os.Stdout)
 	case "app-update":

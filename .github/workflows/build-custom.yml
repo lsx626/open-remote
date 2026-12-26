@@ -89,6 +89,8 @@ jobs:
           Expand-Archive .build/ffmpeg/ffmpeg-windows.zip -DestinationPath .build/ffmpeg-sdk
           $env:OPENREMOTE_FFMPEG_SDK_DIR = (Resolve-Path .build/ffmpeg-sdk).Path
           $env:CGO_ENABLED = '0'
+          go test -v ./internal/mesh/...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           go vet ./...
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           go build -trimpath -ldflags '-s -w' -o .build/open-remote-windows.exe ./cmd/open-remote
@@ -98,6 +100,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
           $bundle = 'apps/openremote/build/windows/x64/runner/Release'
+          # Bundle pinned EasyTier core (no-TUN sidecar, Apache-2.0)
+          $etZip = '.build/easytier-windows-x86_64-v2.7.2.zip'
+          Invoke-WebRequest -Uri 'https://github.com/EasyTier/EasyTier/releases/download/v2.7.2/easytier-windows-x86_64-v2.7.2.zip' -OutFile $etZip
+          $etHash = (Get-FileHash $etZip -Algorithm SHA256).Hash.ToLower()
+          if ($etHash -ne 'db80fa6721df18cd2a11df9a9ee5061fc39d6ce2ffca005f213eb2b5d9c8bc95') {
+            throw "EasyTier SHA256 mismatch: $etHash"
+          }
+          Expand-Archive $etZip -DestinationPath .build/easytier -Force
+          $etCore = Get-ChildItem -Path .build/easytier -Recurse -Filter 'easytier-core.exe' | Select-Object -First 1
+          if (-not $etCore) { throw 'easytier-core.exe not found in archive' }
+          New-Item -ItemType Directory -Path "$bundle/easytier" -Force | Out-Null
+          Copy-Item $etCore.FullName "$bundle/easytier/easytier-core.exe" -Force
           Copy-Item LICENSE "$bundle/LICENSE.txt"
           New-Item -ItemType Directory -Path dist -Force | Out-Null
           Compress-Archive -Path "$bundle/*" -DestinationPath dist/open-remote-windows-x64-custom.zip -Force
