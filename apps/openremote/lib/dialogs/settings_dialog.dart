@@ -17,6 +17,7 @@ import '../assist_dialogs.dart';
 import '../ctl/cli_installer.dart';
 import '../file_transfer/transfer_locations.dart';
 import '../lan_ui.dart' show LanPublicRow;
+import 'mesh_settings_row.dart';
 import '../macos_app.dart';
 import '../pages/keyboard_settings.dart';
 import '../pages/login.dart';
@@ -396,6 +397,7 @@ class _SettingsTabContent extends StatelessWidget {
               onChanged: (v) => g.preferRelay = v,
             ),
           ),
+          if (!kIsWeb) const EasyTierMeshRow(),
         ],
       ),
       _ => AppearanceSection(appearance: g.appearance, framed: false),
