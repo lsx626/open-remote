@@ -1,0 +1,160 @@
+name: Build Custom (Windows & Android)
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_windows:
+        description: Build Windows x64 portable zip
+        default: true
+        type: boolean
+      build_android:
+        description: Build Android arm64 APK (unsigned/throwaway debug key)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+
+jobs:
+  windows-ffmpeg:
+    name: Windows FFmpeg SDK
+    if: ${{ inputs.build_windows }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Cross-compile the pinned sources
+        run: |
+          sdk=llvm-mingw-20261117-ucrt-ubuntu-22.04-x86_64
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/llvm.tar.xz" \
+            "https://github.com/mstorsjo/llvm-mingw/releases/download/20261117/$sdk.tar.xz"
+          echo "e7a15a49a2ea95e9f3d8a9d0cfabe5052a4b10fb4777cc54de5a8c27b64bb701  $RUNNER_TEMP/llvm.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/llvm.tar.xz" -C "$RUNNER_TEMP"
+          bash scripts/build-windows-ffmpeg.sh "$RUNNER_TEMP/$sdk" "$RUNNER_TEMP/win-ffmpeg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ffmpeg-windows
+          path: ${{ runner.temp }}/win-ffmpeg/ffmpeg-windows.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  windows:
+    name: Windows x64 Portable
+    if: ${{ inputs.build_windows }}
+    needs: windows-ffmpeg
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Provide unzip for Flutter
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip.exe -ErrorAction SilentlyContinue)) {
+            choco install unzip --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: false
+      - name: Fetch locked dependencies
+        shell: bash
+        run: |
+          if ! command -v shasum >/dev/null; then
+            shasum() { sha256sum "$3"; }
+            export -f shasum
+          fi
+          cd apps/openremote
+          flutter pub get --enforce-lockfile
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: ffmpeg-windows
+          path: .build/ffmpeg
+      - name: Build and package Windows x64
+        shell: pwsh
+        run: |
+          Expand-Archive .build/ffmpeg/ffmpeg-windows.zip -DestinationPath .build/ffmpeg-sdk
+          $env:OPENREMOTE_FFMPEG_SDK_DIR = (Resolve-Path .build/ffmpeg-sdk).Path
+          $env:CGO_ENABLED = '0'
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -trimpath -ldflags '-s -w' -o .build/open-remote-windows.exe ./cmd/open-remote
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Push-Location apps/openremote
+          flutter build windows --release --no-pub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          $bundle = 'apps/openremote/build/windows/x64/runner/Release'
+          Copy-Item LICENSE "$bundle/LICENSE.txt"
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
+          Compress-Archive -Path "$bundle/*" -DestinationPath dist/open-remote-windows-x64-custom.zip -Force
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: open-remote-windows-x64-custom
+          path: dist/open-remote-windows-x64-custom.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    name: Android arm64 APK
+    if: ${{ inputs.build_android }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: false
+      - name: Fetch locked dependencies
+        run: |
+          cd apps/openremote
+          flutter pub get --enforce-lockfile
+      - name: Build APK with a throwaway key
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
+          bash scripts/build-android-core.sh arm64-v8a
+          export OPENREMOTE_ANDROID_KEYSTORE="$RUNNER_TEMP/custom.jks"
+          export OPENREMOTE_ANDROID_KEY_ALIAS=custom
+          export OPENREMOTE_ANDROID_STORE_PASSWORD=custombuild
+          export OPENREMOTE_ANDROID_KEY_PASSWORD=custombuild
+          keytool -genkeypair -keystore "$OPENREMOTE_ANDROID_KEYSTORE" -alias custom -keyalg RSA -keysize 2048 \
+            -validity 365 -storepass custombuild -keypass custombuild -dname "CN=OpenRemote Custom Build"
+          OPENREMOTE_ANDROID_CERT_SHA256=$(keytool -exportcert -alias custom -storepass custombuild \
+            -keystore "$OPENREMOTE_ANDROID_KEYSTORE" | sha256sum | cut -d ' ' -f1)
+          export OPENREMOTE_ANDROID_CERT_SHA256
+          cd apps/openremote
+          flutter build apk --release --no-pub --target-platform android-arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: open-remote-android-arm64-custom
+          path: apps/openremote/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
