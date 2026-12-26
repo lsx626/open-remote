@@ -195,7 +195,7 @@ class _EasyTierMeshRowState extends State<EasyTierMeshRow> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: _t('本地 SOCKS5 端口（可选）', 'Local SOCKS5 port (optional)'),
-                      hintText: '10808',
+                      hintText: '10818',
                       border: const OutlineInputBorder(),
                       isDense: true,
                     ),

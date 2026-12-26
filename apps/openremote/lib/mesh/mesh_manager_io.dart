@@ -181,6 +181,15 @@ class MeshManager extends ChangeNotifier {
     final proc = _process;
     _process = null;
     if (proc != null) {
+      if (Platform.isWindows) {
+        try {
+          await Process.run(
+            'taskkill',
+            ['/PID', '${proc.pid}', '/T', '/F'],
+            runInShell: false,
+          );
+        } catch (_) {}
+      }
       proc.kill();
       try {
         await proc.exitCode.timeout(const Duration(seconds: 2));

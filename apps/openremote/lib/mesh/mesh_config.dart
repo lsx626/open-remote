@@ -19,7 +19,7 @@ class MeshConfig {
     this.peer = defaultEasyTierPeer,
     this.dhcp = true,
     this.ipv4 = '',
-    this.socks5Port = 10808,
+    this.socks5Port = 10818,
     this.portForwards = const [],
   });
 
