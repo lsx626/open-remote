@@ -221,7 +221,9 @@ bool TrimHeadlessExtras(const std::wstring& device) {
   // Re-read CCD under the topology lock. GDI names alone do not establish
   // ownership, and a real monitor may have arrived since the last inventory.
   auto active = Query(QDC_ONLY_ACTIVE_PATHS);
-  if (!KeepHeadlessPrimary(active.paths, active.modes, device, IsOwned, SourceName)) return false;
+  DisplayOwnership ownership;
+  auto is_owned = [&](const DISPLAYCONFIG_PATH_INFO& path, bool) { return ownership.Owns(path); };
+  if (!KeepHeadlessPrimary(active.paths, active.modes, device, is_owned, SourceName)) return false;
   if (!Apply(active)) return false;
   const auto live = Query(QDC_ONLY_ACTIVE_PATHS);
   return live.paths.size() == 1 && SameTarget(live.paths.front().targetInfo, active.paths.front().targetInfo) &&
